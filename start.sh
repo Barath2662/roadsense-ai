@@ -8,15 +8,16 @@ FRONTEND_DIR="$PROJECT_DIR/frontend"
 
 echo "🚀 Starting RoadSense AI..."
 
-# Start PostgreSQL
-sudo service postgresql start 2>/dev/null || true
+# Start Neo4j if not running
+echo "🔵 Starting Neo4j..."
+sudo service neo4j start 2>/dev/null || true
 
 # Start backend
 echo "🔵 Starting FastAPI backend (port 8000)..."
 cd "$BACKEND_DIR"
 source .venv/bin/activate
 
-export DATABASE_URL="postgresql://roadsense:roadsense_secret@localhost:5432/roadsense"
+export NEO4J_URL="bolt://neo4j:roadsense_secret@localhost:7687"
 export OLLAMA_URL="http://localhost:11434"
 export OPENMETEO_URL="https://api.open-meteo.com/v1"
 export OSM_OVERPASS_URL="https://overpass-api.de/api/interpreter"

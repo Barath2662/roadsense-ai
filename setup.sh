@@ -9,28 +9,20 @@ FRONTEND_DIR="$PROJECT_DIR/frontend"
 echo "🚀 RoadSense AI Setup"
 echo "========================="
 
-# ── PostgreSQL ──────────────────────────────────────────────────────────────
+# ── Neo4j ──────────────────────────────────────────────────────────────
 echo ""
-echo "📦 Setting up PostgreSQL + PostGIS..."
-if ! command -v psql &>/dev/null; then
-  sudo apt-get install -y postgresql postgis postgresql-contrib
+echo "📦 Checking Neo4j..."
+if ! command -v docker &>/dev/null; then
+  echo "Docker is required for Neo4j. Please install Docker."
+  exit 1
 fi
 
-# Start PostgreSQL
-sudo service postgresql start 2>/dev/null || true
+# Start Neo4j via Docker
+echo "Starting Neo4j in Docker..."
+docker run -d --name roadsense_neo4j -p 7474:7474 -p 7687:7687 \
+  --env NEO4J_AUTH=neo4j/roadsense_secret neo4j:5 || echo "Neo4j container may already be running"
 
-# Create DB and user
-sudo -u postgres psql 2>/dev/null <<'PSQL' || true
-CREATE USER roadsense WITH PASSWORD 'roadsense_secret';
-CREATE DATABASE roadsense OWNER roadsense;
-GRANT ALL PRIVILEGES ON DATABASE roadsense TO roadsense;
-PSQL
-
-sudo -u postgres psql -d roadsense <<'PSQL' || true
-CREATE EXTENSION IF NOT EXISTS postgis;
-PSQL
-
-echo "✅ PostgreSQL ready"
+echo "✅ Neo4j ready"
 
 # ── Python venv ──────────────────────────────────────────────────────────────
 echo ""

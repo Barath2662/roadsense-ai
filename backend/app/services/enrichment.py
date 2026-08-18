@@ -7,6 +7,8 @@ import logging
 import requests
 from typing import Optional
 
+from app.models import Cluster
+
 logger = logging.getLogger(__name__)
 
 OPENMETEO_URL = os.getenv("OPENMETEO_URL", "https://api.open-meteo.com/v1")
@@ -140,11 +142,15 @@ def fetch_osm_data(lat: float, lng: float, radius_m: int = 500) -> dict:
         return _default_osm_data()
 
 
-def enrich_cluster(lat: float, lng: float, radius_m: int = 500, incidents: list = None) -> dict:
+def enrich_cluster(uid: str, radius_m: int = 500, incidents: list = None) -> dict:
     """
     Full enrichment for a cluster centroid.
     Combines Open-Meteo weather + OSM road/POI data + incident-derived stats.
     """
+    cluster = Cluster.nodes.get_or_none(uid=uid)
+    if not cluster:
+        return {}
+    lat, lng = cluster.centroid_lat, cluster.centroid_lng
     weather = fetch_weather(lat, lng)
     osm = fetch_osm_data(lat, lng, radius_m)
 

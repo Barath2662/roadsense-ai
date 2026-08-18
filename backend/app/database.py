@@ -1,20 +1,14 @@
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from neomodel import config, db
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://roadsense:roadsense_secret@localhost:5432/roadsense"
-)
+NEO4J_URL = os.getenv("NEO4J_URL", "bolt://neo4j:roadsense_secret@localhost:7687")
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
-
+def init_db():
+    config.DATABASE_URL = NEO4J_URL
+    # Ensure database connection is active
+    db.cypher_query("RETURN 1")
 
 def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+    # In Neomodel, connection is managed globally via config,
+    # but we can return the db object if needed by routers.
+    return db

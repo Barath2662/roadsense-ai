@@ -240,5 +240,23 @@ def check_ollama_status() -> dict:
             "available": False,
             "models": [],
             "target_model": OLLAMA_MODEL,
-            "model_ready": False,
         }
+
+def extract_factors_from_notes(notes: str) -> str:
+    """Extract factors like Speeding, Lighting, etc. from notes string using Ollama"""
+    try:
+        prompt = f"Extract a comma separated list of contributing factors (like Speeding, Poor Lighting, Weather, Potholes, Drink and Drive) from the following incident notes. Return ONLY the comma separated list. Notes: {notes}"
+        resp = requests.post(
+            f"{OLLAMA_URL}/api/generate",
+            json={
+                "model": OLLAMA_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "options": {"temperature": 0.1, "num_predict": 50},
+            },
+            timeout=TIMEOUT,
+        )
+        resp.raise_for_status()
+        return resp.json().get("response", "").strip()
+    except:
+        return ""
